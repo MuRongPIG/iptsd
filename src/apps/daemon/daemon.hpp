@@ -3,6 +3,7 @@
 #ifndef IPTSD_APPS_DAEMON_DAEMON_HPP
 #define IPTSD_APPS_DAEMON_DAEMON_HPP
 
+#include "pen-filter.hpp"
 #include "stylus.hpp"
 #include "touch.hpp"
 
@@ -26,6 +27,7 @@ private:
 
 	// The stylus device.
 	std::optional<StylusDevice> m_stylus = std::nullopt;
+	PenFilter m_filter {};
 
 public:
 	Daemon(const core::Config &config, const core::DeviceInfo &info)
@@ -85,7 +87,8 @@ protected:
 		    m_touch->enabled())
 			m_touch->disable();
 
-		m_stylus->update(stylus);
+		if (auto sample = m_filter.input(stylus, m_config.width, m_config.height))
+			m_stylus->update(*sample);
 	}
 };
 
